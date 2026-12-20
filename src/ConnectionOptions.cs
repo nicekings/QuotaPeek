@@ -74,8 +74,8 @@ internal sealed partial class SettingsWindow
             return UiText.Pick("QuotaPeek chạy lệnh /usage của Claude Code ở chế độ nền, khoảng 2 phút một lần. Lệnh này ", "QuotaPeek runs the Claude Code /usage command in the background about every two minutes. The command ") +
                    UiText.Pick("không gửi tin nhắn tới mô hình nên không tốn hạn mức. Bạn có thể đóng Claude Desktop.", "reads your usage without sending a model request. You can close Claude Desktop.");
         case "antigravity":
-            return UiText.Pick("QuotaPeek chạy lệnh /usage của Antigravity CLI ở chế độ nền, khoảng 2 phút một lần. ", "QuotaPeek runs the Antigravity CLI /usage command in the background about every two minutes. ") +
-                   UiText.Pick("Hiện hạn mức của mọi nhóm mô hình: Gemini, và Claude & GPT. Cần Antigravity CLI từ bản 1.1.11.", "It shows the limits for the Gemini and Claude & GPT model groups. Requires Antigravity CLI 1.1.11 or later.");
+            return UiText.Pick("QuotaPeek đọc hạn mức từ Antigravity CLI khoảng 2 phút một lần. ", "QuotaPeek checks Antigravity CLI about every two minutes. ") +
+                   UiText.Pick("Chỉ các nhóm mô hình có trong báo cáo của tài khoản mới xuất hiện. Cần Antigravity CLI từ bản 1.1.11.", "Only model groups listed in your account's usage report appear. Requires Antigravity CLI 1.1.11 or later.");
         case "grok":
             return UiText.Pick("QuotaPeek mở Grok Build ở chế độ ẩn để đọc bảng /usage, khoảng 3 phút một lần. ", "QuotaPeek opens Grok Build in the background to read /usage about every three minutes. ") +
                    UiText.Pick("Grok Build cần đăng nhập sẵn bằng tài khoản Grok.", "Sign in to your Grok account in Grok Build first.");
@@ -260,7 +260,7 @@ internal sealed partial class SettingsWindow
         {
         case Phase.Live:
             lines.Add(UiText.Pick("Đã đọc lúc ", "Last checked at ") + Fmt.Local(r.Time, "HH:mm:ss") + " · " + r.Source +
-                      (String.IsNullOrWhiteSpace(r.Plan) ? "" : UiText.Pick(" · Gói ", " · Plan: ") + r.Plan));
+                      (r.HasReportedPlan ? UiText.Pick(" · Gói ", " · Plan: ") + r.Plan : ""));
             break;
         case Phase.Connecting:
             lines.Add(UiText.FromReading(state.Message) ?? UiText.Pick("Đang kết nối ", "Connecting to ") + ClientOf(id) + "…");

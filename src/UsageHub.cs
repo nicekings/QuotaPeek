@@ -205,9 +205,12 @@ internal sealed class UsageHub : IDisposable
             SaveClaudePause(next.Message);
         if (result.Phase == Phase.Cooldown && next.RetryAt > now && id != "codex")
             ReadGuard.Delay(id, next.RetryAt);
+        // An Antigravity login can identify the account without identifying the plan.
+        // Keep those readings in memory only and forget any previously saved selection.
+        bool loginOnly = next.Account != null && AccountScope.LoginOnly(id, next.Account.Plan);
         if (!Same(before.Account, next.Account))
-            SaveSelection(id, next.Account);
-        if (next.Phase == Phase.Live)
+            SaveSelection(id, loginOnly ? null : next.Account);
+        if (next.Phase == Phase.Live && !loginOnly)
             Persist(id, before.Snapshot, next.Snapshot, now);
         Set(id, next);
     }

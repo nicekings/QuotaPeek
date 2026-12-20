@@ -44,6 +44,12 @@ public sealed class ReadGuard
 // Account identifiers are hashed before a reading leaves its collector.
 public sealed class AccountScope
 {
+    // Older Antigravity reports already used this scope for an email without a plan.
+    internal const string AntigravityLoginOnly = "Antigravity";
+    internal static bool LoginOnly(string provider, string plan)
+    {
+        return provider == "antigravity" && plan == AntigravityLoginOnly;
+    }
     public string Provider { get; set; }
     public string AccountKey { get; set; }
     public string Plan { get; set; }
@@ -93,7 +99,7 @@ public sealed class AccountScope
     internal static AccountScope Load(string provider)
     {
         var profile = Store.Read<AccountScope>(Store.PathFor("active-" + provider));
-        return profile != null && profile.Valid(provider) ? profile : null;
+        return profile != null && profile.Valid(provider) && !LoginOnly(provider, profile.Plan) ? profile : null;
     }
     internal Reading Last()
     {

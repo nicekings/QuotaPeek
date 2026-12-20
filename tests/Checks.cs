@@ -293,6 +293,8 @@ internal static partial class Checks
         }
         if (name == "agy")
         {
+            if (scenario != null && scenario.StartsWith("agy-"))
+                return AntigravityLoginFixture(args, scenario);
             if (args == "--version")
             {
                 Console.Write("Antigravity CLI v1.4.5");
@@ -373,6 +375,7 @@ internal static partial class Checks
             Environment.SetEnvironmentVariable("QUOTAPEEK_TEST_AUTH", "unverified");
             Check(CliUsage.Read("antigravity").AccountKey == null,
                   "A quota-only Antigravity reply cannot identify an account");
+            AntigravityLoginChecks();
             var limited = Reading.Start("claude", "CLI");
             Check(CliIdentity.Failure(limited, "Too many requests\nRetry-After: 123") &&
                   limited.RateLimited && limited.RetryAfterSeconds == 123, "CLI preserves server cooldown");

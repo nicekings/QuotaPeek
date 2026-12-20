@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 [assembly:AssemblyTitle("QuotaPeek")]
 [assembly:AssemblyProduct("QuotaPeek")]
-[assembly:AssemblyVersion("2.1.1.0")]
+[assembly:AssemblyVersion("2.1.2.0")]
 namespace NhipPC
 {
 internal static class Catalog
@@ -152,6 +152,10 @@ public class Reading
     public bool RateLimited { get; set; }
     public string Source { get; set; }
     public string Plan { get; set; }
+    internal bool HasReportedPlan
+    {
+        get { return !String.IsNullOrWhiteSpace(Plan) && !AccountScope.LoginOnly(Provider, Plan); }
+    }
     public string Notice { get; set; }
     public long Time { get; set; }
     public List<Quota> Windows { get; set; }

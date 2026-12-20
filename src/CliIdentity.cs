@@ -167,6 +167,22 @@ internal static class CliIdentity
         r.Notice = null;
     }
 
+    static string AntigravityLogin(string exe, Reading result)
+    {
+        string status = Run(exe, "login --status", result, 5000);
+        var login = Regex.Match((status ?? "").Trim(),
+            @"^Signed in as ([^\s<>@]+@[^\s<>@]+\.[^\s<>@]+) \(Google OAuth\)\.$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (login.Success)
+            return login.Groups[1].Value;
+        if (!result.RateLimited)
+        {
+            result.NeedsLogin = true;
+            result.Notice = "Chưa xác nhận được tài khoản Google. Kiểm tra đăng nhập trong Antigravity CLI.";
+        }
+        return null;
+    }
+
     public static Reading Antigravity(string exe, string source)
     {
         var r = Reading.Start("antigravity", source);
@@ -177,11 +193,29 @@ internal static class CliIdentity
         if (!match.Success || !Version.TryParse(match.Groups[1].Value, out parsed) || parsed < new Version(1, 1, 11))
             return r;
         r.Notice = "Antigravity CLI chưa trả được hạn mức tài khoản.";
-        // This built-in command is supported from v1.1.11. Force it to remain a command
-        // even when the user's settings normally send slash-prefixed input to a model.
-        var raw = Run(exe, "--disable-slash-commands=false -p /usage --output-format json", r, 14500);
+        // Newer versions omit the account from usage JSON. Verify the login around the read.
+        bool separateLogin = parsed >= new Version(1, 6, 1);
+        string before = separateLogin ? AntigravityLogin(exe, r) : null;
+        if (separateLogin && before == null)
+            return r;
+        if (separateLogin)
+            Bind(r, before, AccountScope.AntigravityLoginOnly, null);
+        string args = separateLogin ? "usage --json" : "--disable-slash-commands=false -p /usage --output-format json";
+        var raw = Run(exe, args, r, 14500);
         if (String.IsNullOrWhiteSpace(raw))
             return r;
+        if (separateLogin)
+        {
+            string after = AntigravityLogin(exe, r);
+            if (after == null)
+                return r;
+            if (!String.Equals(before, after, StringComparison.OrdinalIgnoreCase))
+            {
+                Bind(r, after, AccountScope.AntigravityLoginOnly, null);
+                r.Notice = "Antigravity CLI vừa đổi tài khoản. Chờ lần đọc tiếp theo.";
+                return r;
+            }
+        }
         Dictionary<string, object> doc = null;
         try { doc = Json.Parse(raw); }
         catch (ArgumentException) {}
@@ -195,6 +229,11 @@ internal static class CliIdentity
         }
         if (Json.Str(command, "name") != "usage")
         {
+            if (separateLogin)
+            {
+                Failure(r, Json.Str(report, "error"));
+                return r;
+            }
             // The documented /usage output is a text report; it may also arrive inside the JSON envelope.
             string text = doc == null ? raw : Json.Str(doc, "response") ?? Json.Str(report, "result") ?? Json.Str(doc, "result");
             if (Failure(r, Json.Str(report, "error")) || String.IsNullOrWhiteSpace(text))
@@ -229,11 +268,28 @@ internal static class CliIdentity
             }
         if (data == null || buckets.Count == 0)
             return r;
+        if (separateLogin)
+        {
+            var reported = Json.Str(data, "email");
+            if (!String.IsNullOrWhiteSpace(reported) &&
+                !String.Equals(before, reported.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                r.NeedsLogin = true;
+                r.Notice = "Tài khoản trong báo cáo hạn mức khác với tài khoản đăng nhập Antigravity CLI.";
+                return r;
+            }
+            data["email"] = before;
+            if (String.IsNullOrWhiteSpace(Json.Str(data, "plan_tier")))
+                data["plan_tier"] = AccountScope.AntigravityLoginOnly;
+        }
         data["quota"] = buckets;
         var reading = QuotaReaders.StatusLine("antigravity", data);
         reading.Source = source;
         if (reading.AccountKey == null)
-            reading.Notice = "Bản /usage thiếu tài khoản hoặc gói. Bật nhận sự kiện status line của Antigravity.";
+        {
+            reading.Windows.Clear();
+            reading.Notice = "Antigravity CLI chưa cung cấp đủ thông tin để xác minh tài khoản và gói.";
+        }
         return reading;
     }
 

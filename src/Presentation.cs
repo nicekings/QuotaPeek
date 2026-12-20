@@ -482,7 +482,7 @@ internal static class DisplayData
                 }
                 string note = r == null ? UiText.FromReading(s.Message)
                               : (s.Fresh ? r.Source : UiText.Pick("Lần cuối ", "Last seen ") + Fmt.Local(r.Time, "dd/MM HH:mm")) +
-                                    (String.IsNullOrWhiteSpace(r.Plan) ? "" : " · " + r.Plan);
+                                    (r.HasReportedPlan ? " · " + r.Plan : "");
                 rows.Add(new ViewRow(RowKind.Provider, Catalog.Name(id), StatusWord(s, now), note, null,
                                      s.Fresh && id != "codex" ? null : id) { ProviderId = id });
             }

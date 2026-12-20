@@ -191,7 +191,7 @@ internal static class QuotaReaders
             }
         }
         // The report may name only the account. The email alone then keys the snapshot.
-        CliIdentity.Bind(r, email, String.IsNullOrWhiteSpace(plan) ? "Antigravity" : plan, null);
+        CliIdentity.Bind(r, email, String.IsNullOrWhiteSpace(plan) ? AccountScope.AntigravityLoginOnly : plan, null);
         return r;
     }
 }

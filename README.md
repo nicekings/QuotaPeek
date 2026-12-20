@@ -36,11 +36,12 @@ Vào **Cài đặt → Kết nối AI** và chọn dịch vụ. Mỗi dịch v�
 |---|---|---|---|
 | ChatGPT / Codex | Codex App Server có sẵn trong Codex | khoảng 30 giây, cộng sự kiện | Không |
 | Claude | `claude -p /usage` của Claude Code, chạy nền như lệnh nội bộ: không gửi tin nhắn tới mô hình, không tốn hạn mức | khoảng 2 phút | Không |
-| Antigravity | `agy -p /usage` của Antigravity CLI (từ bản 1.1.11): mọi nhóm mô hình, gồm Gemini và Claude & GPT, mỗi nhóm có hạn mức tuần và 5 giờ | khoảng 2 phút | Không |
+| Antigravity | Antigravity CLI từ bản 1.1.11. QuotaPeek hiển thị các nhóm mô hình và kỳ hạn có trong báo cáo của tài khoản. | khoảng 2 phút | Không |
 | Grok | Bảng `/usage` của Grok Build, mở ở chế độ ẩn | khoảng 3 phút | Không |
 | Gemini Chat | Bảng **Settings → Usage Limits** trong Gemini cho Windows | khoảng 30 giây khi cửa sổ mở | Có |
 
 - **Claude:** cài [Claude Code](https://code.claude.com/docs/en/quickstart) và đăng nhập bằng tài khoản thuê bao Claude. QuotaPeek không đọc cửa sổ Claude Desktop nữa. Claude Desktop và Claude Code dùng chung hạn mức của cùng tài khoản, nên số khớp với mục **Settings → Usage** trong Claude. Nếu Claude Code từng gửi `/usage` tới mô hình thay vì chạy như lệnh nội bộ, QuotaPeek dừng đọc tự động và chờ bạn bấm **Đọc lại**.
+- **Gemini trong Antigravity.** Cài [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli), đăng nhập Google rồi chọn **Cài đặt → Kết nối AI → Antigravity**. Từ CLI 1.6.1, QuotaPeek kiểm tra tài khoản trước và sau khi chạy `agy usage --json`. Nếu tài khoản thay đổi trong lúc đọc, QuotaPeek bỏ kết quả đó. Khi CLI thiếu tên gói, số liệu chỉ hiện trong phiên đang chạy.
 - **Đọc lại ngay khi có tin nhắn mới:** với Claude Code và Antigravity CLI, tùy chọn này thêm một status line. Mỗi khi phiên đang mở có tin nhắn mới, QuotaPeek đọc lại sau tối đa 20 giây. Tắt tùy chọn sẽ khôi phục status line cũ. Nếu bạn di chuyển `QuotaPeek.exe`, lần khởi động sau app tự sửa đường dẫn trong status line.
 - **Chờ theo yêu cầu dịch vụ:** khi dịch vụ yêu cầu chờ, QuotaPeek lưu thời hạn đó qua lần khởi động lại và không gửi yêu cầu trước giờ đó. Lỗi khác được thử lại với khoảng cách tăng dần, tối đa 15 phút.
 
